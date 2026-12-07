@@ -78,8 +78,10 @@ def test_6_kiem_tra_gioi_han():
             )
 
 
+
 def test_7_chay_cli():
     main_file = Path(__file__).with_name("main.py")
+
     inputs = "\n".join([
         "x",
         "1", "abc",
@@ -89,17 +91,28 @@ def test_7_chay_cli():
         "5",
         ""
     ])
+
+    # Ép chương trình con sử dụng UTF-8
+    env = dict(__import__("os").environ)
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+
     process = subprocess.run(
         [sys.executable, str(main_file)],
         input=inputs,
         text=True,
+        encoding="utf-8",
         capture_output=True,
         timeout=15,
-        cwd=str(main_file.parent)
+        cwd=str(main_file.parent),
+        env=env
     )
+
     output = process.stdout
+
     check(process.returncode == 0,
           f"main.py lỗi: {process.stderr}")
+
     required_messages = [
         "Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.",
         "Lỗi: Chiều dài phải là số nguyên từ 1 đến 1000 mét",
@@ -108,6 +121,7 @@ def test_7_chay_cli():
         "Có 34 cách xếp dãy 8 m:",
         "Đã thoát chương trình."
     ]
+
     for message in required_messages:
         check(message in output, f"CLI thiếu thông báo: {message}")
 
